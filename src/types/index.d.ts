@@ -11590,6 +11590,35 @@ declare namespace Reactory {
     };
 
     /**
+     * An environment variable that a module uses.
+     */
+    export interface IReactoryModuleEnvironmentVariable {
+      /**
+       * The key / name of the Environment Variable
+       */
+      key: string;
+      /**
+       * A description for the environment variable
+       */
+      description?: string;
+      /**
+       * Default value provided by the module. Leave it out for a secret.
+       */
+      defaultValue?: string;
+      /**
+       * Whether the value is a secret. The value of a secret is never returned
+       * by the API. When this is not set, a key that looks like a secret (a
+       * password, token or key) is treated as one; set false to show it.
+       */
+      secret?: boolean;
+      /**
+       * A component FQN that can be used to edit the environment variable. If blank a plain text input will be used,
+       * or a password input when the variable is a secret.
+       */
+      componentFqn?: FQN;
+    }
+
+    /**
      * The module data structure represents a collection of all the services,
      * workflows, forms, and PDF definitions.
      */
@@ -11721,26 +11750,9 @@ declare namespace Reactory {
       };
 
       /**
-       * Environment Variables required by the module.
+       * Environment Variables used by the module.
        */
-      env?: {
-        /**
-         * They key / name of the Environment Variable
-         */
-        key: string;
-        /**
-         * A description for the environment variable
-         */
-        description?: string;
-        /**
-         * Default value provided by the module
-         */
-        defaultValue?: string;
-        /**
-         * A component FQN that can be used to edit the environment variable. If blank a plain text input will be used.
-         */
-        componentFqn?: FQN;
-      }[]
+      env?: IReactoryModuleEnvironmentVariable[];
 
       /**
        * Settings required by the module.
