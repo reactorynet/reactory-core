@@ -25,7 +25,7 @@ declare namespace Reactory {
       show?: boolean;
       componentFqn?: string;
       props?: { [key: string]: unknown };
-      propsMap?: { [key: string]: unknown };
+      propsMap?: ObjectMap;
     }
 
     /**
@@ -36,7 +36,7 @@ declare namespace Reactory {
       title?: string;
       componentFqn?: string;
       props?: { [key: string]: unknown };
-      propsMap?: { [key: string]: unknown };
+      propsMap?: ObjectMap;
       /**
        * Overrides per viewport size. The first entry that matches is used; the
        * slot itself covers every other size.
