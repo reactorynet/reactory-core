@@ -5393,13 +5393,24 @@ declare namespace Reactory {
     }
 
     export interface INavigationComponentDefinition {
-      id: string;
-      componentFqn: string;
+      id?: string;
+      /**
+       * Left out when only the listed viewports replace the default component
+       */
+      componentFqn?: string;
       componentProps?: unknown;
       componentPropertyMap?: ObjectMap;
       componentKey?: string;
       componentContext?: unknown;
+      /**
+       * `header` and `footer` replace the default header and footer of every
+       * route that does not define its own.
+       */
       contextType?: string;
+      /**
+       * Overrides per viewport size, for `header` and `footer`
+       */
+      viewports?: Routing.IRouteSlotViewport[];
     }
 
     export interface IUXMessageAction {
@@ -8042,6 +8053,29 @@ declare namespace Reactory {
      * for a given client application.  Each item can have sub menus defined in the
      * items array property
      */
+    /**
+     * Style of a menu item at some screen sizes.
+     */
+    export interface IMenuItemViewport {
+      /**
+       * Theme breakpoint keys (`xs`, `sm`, `md`, `lg`, `xl`) or device names
+       * (`mobile`, `tablet`, `desktop`). Any one of them has to match.
+       */
+      sizes?: string[];
+      /**
+       * Smallest viewport width in pixels, inclusive
+       */
+      minWidth?: number;
+      /**
+       * Largest viewport width in pixels, inclusive
+       */
+      maxWidth?: number;
+      /**
+       * MUI `sx` style used at these sizes
+       */
+      sx?: { [key: string]: unknown };
+    }
+
     export interface IMenuItem {
       /**
        * The ordinal position defines the order in which the menu items
@@ -8064,21 +8098,35 @@ declare namespace Reactory {
        */
       link: string;
       /**
-       * The icon to use for the menu item.
+       * The icon to use for the menu item: a Material icon name.
        */
       icon?: string;
 
       /**
-       * Image property can be used when we want
-       * the menu to render a particular image.
-       * The format of this string is either a
-       * full url link to the resource or a format string
-       * that can be interpolated at runtime.
-       * i.e.
-       * static: https://somesite.com/imageref.png
-       * interpoplated: ${reactory.user.avatar}
+       * A picture shown in place of the icon, at the icon's size: a web
+       * address, a path on the site, or a `data:image/...` address, i.e.
+       * `https://somesite.com/imageref.png` or `/images/cart.svg`.
+       * Other schemes are ignored. When the picture does not load, the
+       * icon is shown instead.
        */
       image?: string;
+
+      /**
+       * MUI `sx` style for the menu item, applied on top of the style of
+       * the header or footer that draws it, i.e.
+       * `{ color: 'secondary.main', fontWeight: 700 }`. The icon and the
+       * picture carry the classes `ReactoryNavigation-icon` and
+       * `ReactoryNavigation-image`, so the style can reach them with
+       * `'& .ReactoryNavigation-image': { borderRadius: '50%' }`.
+       */
+      sx?: { [key: string]: unknown };
+
+      /**
+       * Styles for some screen sizes, applied over `sx`. Every matching
+       * entry applies, in order, so a later entry wins where two set the
+       * same property.
+       */
+      viewports?: IMenuItemViewport[];
 
       /**
        * The roles that the user must have in order to access this menu.
@@ -8269,6 +8317,47 @@ declare namespace Reactory {
      */
     export type ReactRouterDom = typeof ReactRouterDomAlias;
     /**
+     * A header or footer for some viewport sizes only. Fields left out are
+     * taken from the slot it belongs to; `props` carry over only while the
+     * component stays the same.
+     */
+    export interface IRouteSlotViewport {
+      /**
+       * Theme breakpoint keys (`xs`, `sm`, `md`, `lg`, `xl`) or device names
+       * (`mobile`, `tablet`, `desktop`). Any one of them has to match.
+       */
+      sizes?: string[];
+      /**
+       * Smallest viewport width in pixels, inclusive
+       */
+      minWidth?: number;
+      /**
+       * Largest viewport width in pixels, inclusive
+       */
+      maxWidth?: number;
+      show?: boolean;
+      componentFqn?: FQN;
+      props?: { [key: string]: unknown };
+      propsMap?: ObjectMap;
+    }
+
+    /**
+     * A component mounted above or below the route body
+     */
+    export interface IRouteSlot {
+      show?: boolean;
+      title?: string;
+      componentFqn?: FQN;
+      props?: { [key: string]: unknown };
+      propsMap?: ObjectMap;
+      /**
+       * Overrides per viewport size. The first entry that matches is used; the
+       * slot itself covers every other size.
+       */
+      viewports?: IRouteSlotViewport[];
+    }
+
+    /**
      * Client route configuration
      */
     export interface IReactoryRoute {
@@ -8327,24 +8416,12 @@ declare namespace Reactory {
       /**
        * Configuration for the header
        */
-      header?: Partial<{
-        show: boolean;
-        title: string;
-        componentFqn: FQN;
-        props: { [key: string]: unknown };
-        propsMap: ObjectMap;
-      }>;
+      header?: IRouteSlot;
 
       /**
        * Configuration for footer component
        */
-      footer?: Partial<{
-        show: boolean;
-        title: string;
-        componentFqn: FQN;
-        props: { [key: string]: unknown };
-        propsMap: ObjectMap;
-      }>;
+      footer?: IRouteSlot;
 
       /**
        * Component array that needs to be bound to the route.

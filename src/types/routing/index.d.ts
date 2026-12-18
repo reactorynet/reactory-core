@@ -4,6 +4,47 @@
 declare namespace Reactory {
   export namespace Routing {
     /**
+     * A header or footer for some viewport sizes only. Fields left out are
+     * taken from the slot it belongs to; `props` carry over only while the
+     * component stays the same.
+     */
+    export interface IRouteSlotViewport {
+      /**
+       * Theme breakpoint keys (`xs`, `sm`, `md`, `lg`, `xl`) or device names
+       * (`mobile`, `tablet`, `desktop`). Any one of them has to match.
+       */
+      sizes?: string[];
+      /**
+       * Smallest viewport width in pixels, inclusive
+       */
+      minWidth?: number;
+      /**
+       * Largest viewport width in pixels, inclusive
+       */
+      maxWidth?: number;
+      show?: boolean;
+      componentFqn?: string;
+      props?: { [key: string]: unknown };
+      propsMap?: { [key: string]: unknown };
+    }
+
+    /**
+     * A component mounted above or below the route body
+     */
+    export interface IRouteSlot {
+      show?: boolean;
+      title?: string;
+      componentFqn?: string;
+      props?: { [key: string]: unknown };
+      propsMap?: { [key: string]: unknown };
+      /**
+       * Overrides per viewport size. The first entry that matches is used; the
+       * slot itself covers every other size.
+       */
+      viewports?: IRouteSlotViewport[];
+    }
+
+    /**
      * Route configuration interface
      */
     export interface IReactoryRoute {
@@ -24,24 +65,12 @@ declare namespace Reactory {
       /**
        * Configuration for the header
        */
-      header?: Partial<{
-        show: boolean;
-        title: string;
-        componentFqn: string;
-        props: { [key: string]: unknown };
-        propsMap: { [key: string]: unknown };
-      }>;
+      header?: IRouteSlot;
 
       /**
        * Configuration for footer component
        */
-      footer?: Partial<{
-        show: boolean;
-        title: string;
-        componentFqn: string;
-        props: { [key: string]: unknown };
-        propsMap: { [key: string]: unknown };
-      }>;
+      footer?: IRouteSlot;
 
       /**
        * Component array that needs to be bound to the route.
